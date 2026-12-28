@@ -2392,6 +2392,14 @@ public class ResultSetSpy implements ResultSet, Spy {
     try {
       return reportReturn(methodCall, realResultSet.getObject(columnIndex, type));
     } catch (SQLException s) {
+      if (JavaTimeConversion.isSupported(type)) {
+        try {
+          return reportReturn(methodCall,
+              JavaTimeConversion.fromResultSet(realResultSet, columnIndex, type));
+        } catch (SQLException fallbackFailure) {
+          // Preserve the driver's original exception.
+        }
+      }
       reportException(methodCall, s);
       throw s;
     }
@@ -2403,6 +2411,14 @@ public class ResultSetSpy implements ResultSet, Spy {
     try {
       return reportReturn(methodCall, realResultSet.getObject(columnLabel, type));
     } catch (SQLException s) {
+      if (JavaTimeConversion.isSupported(type)) {
+        try {
+          return reportReturn(methodCall,
+              JavaTimeConversion.fromResultSet(realResultSet, columnLabel, type));
+        } catch (SQLException fallbackFailure) {
+          // Preserve the driver's original exception.
+        }
+      }
       reportException(methodCall, s);
       throw s;
     }
