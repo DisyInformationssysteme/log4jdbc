@@ -1411,6 +1411,14 @@ public class CallableStatementSpy extends PreparedStatementSpy implements Callab
     try {
       return (T) reportReturn(methodCall, realCallableStatement.getObject(parameterIndex, type));
     } catch (SQLException s) {
+      if (JavaTimeConversion.isSupported(type)) {
+        try {
+          return (T) reportReturn(methodCall,
+              JavaTimeConversion.fromCallableStatement(realCallableStatement, parameterIndex, type));
+        } catch (SQLException fallbackFailure) {
+          // Preserve the driver's original exception.
+        }
+      }
       reportException(methodCall, s);
       throw s;
     }
@@ -1423,6 +1431,14 @@ public class CallableStatementSpy extends PreparedStatementSpy implements Callab
     try {
       return (T) reportReturn(methodCall, realCallableStatement.getObject(parameterName, type));
     } catch (SQLException s) {
+      if (JavaTimeConversion.isSupported(type)) {
+        try {
+          return (T) reportReturn(methodCall,
+              JavaTimeConversion.fromCallableStatement(realCallableStatement, parameterName, type));
+        } catch (SQLException fallbackFailure) {
+          // Preserve the driver's original exception.
+        }
+      }
       reportException(methodCall, s);
       throw s;
     }
